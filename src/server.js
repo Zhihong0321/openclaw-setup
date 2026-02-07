@@ -575,6 +575,12 @@ app.post("/setup/api/run", requireSetupAuth, async (req, res) => {
     if (ok) {
       extra += "\n[setup] Configuring gateway settings...\n";
 
+      const gatewayModeResult = await runCmd(
+        OPENCLAW_NODE,
+        clawArgs(["config", "set", "gateway.mode", "local"]),
+      );
+      extra += `[config] gateway.mode=local exit=${gatewayModeResult.code}\n`;
+
       const allowInsecureResult = await runCmd(
         OPENCLAW_NODE,
         clawArgs([
