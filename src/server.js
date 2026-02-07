@@ -322,7 +322,6 @@ app.get("/setup/api/status", requireSetupAuth, async (_req, res) => {
       label: "Anthropic",
       hint: "Claude Code CLI + API key",
       options: [
-        { value: "claude-cli", label: "Anthropic token (Claude Code CLI)" },
         { value: "token", label: "Anthropic token (paste setup-token)" },
         { value: "apiKey", label: "Anthropic API key" },
       ],
@@ -420,6 +419,8 @@ app.get("/setup/api/status", requireSetupAuth, async (_req, res) => {
 });
 
 function buildOnboardArgs(payload) {
+  const normalizedAuthChoice =
+    payload.authChoice === "claude-cli" ? "token" : payload.authChoice;
   const args = [
     "onboard",
     "--non-interactive",
@@ -441,8 +442,8 @@ function buildOnboardArgs(payload) {
     payload.flow || "quickstart",
   ];
 
-  if (payload.authChoice) {
-    args.push("--auth-choice", payload.authChoice);
+  if (normalizedAuthChoice) {
+    args.push("--auth-choice", normalizedAuthChoice);
 
     const secret = (payload.authSecret || "").trim();
     const map = {
@@ -464,7 +465,7 @@ function buildOnboardArgs(payload) {
       args.push(flag, secret);
     }
 
-    if (payload.authChoice === "token" && secret) {
+    if (normalizedAuthChoice === "token" && secret) {
       args.push("--token-provider", "anthropic", "--token", secret);
     }
   }
